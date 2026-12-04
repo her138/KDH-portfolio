@@ -1,0 +1,52 @@
+/* KDH palette; no added libraries, fetches or timers. */
+.kdh-shimmer {
+  display: block;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #e4ded3 20%, #fffaf0 42%, #e4ded3 64%);
+  background-size: 220% 100%;
+  animation: kdh-shimmer 1.55s linear infinite;
+}
+.dark .kdh-shimmer {
+  background-image: linear-gradient(110deg, #403d39 20%, #68625a 42%, #403d39 64%);
+}
+@keyframes kdh-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.kdh-image-frame { position: relative; display: block; width: 100%; min-width: 0; overflow: hidden; isolation: isolate; border-radius: 16px; aspect-ratio: 1 / 1; }
+.kdh-image-frame > .kdh-image-content { display: block; width: 100%; height: 100%; max-height: none; object-fit: contain; object-position: center; border-radius: inherit; opacity: 0; transition: opacity .24s ease, transform .25s ease; }
+.kdh-image-ready > .kdh-image-content { opacity: 1; }
+.kdh-image-placeholder, .kdh-image-error { position: absolute; inset: 0; border-radius: inherit; }
+.kdh-image-error { display: grid; place-items: center; padding: 8px; text-align: center; font-size: .8rem; color: #403d39; background: #ccc5b9; }
+.dark .kdh-image-error { color: #fffcf2; background: #403d39; }
+/* Preserve the existing responsive frames for cover and carousel artwork. */
+.project-carousel-image > .kdh-image-carousel { height: 100%; aspect-ratio: auto; }
+.overview-image-wrap > .kdh-image-cover { height: min(430px, 52vw); aspect-ratio: auto; }
+.overview-image-wrap > .kdh-image-cover > img { height: 100%; }
+.visual-image > .kdh-image-visual { height: 100%; aspect-ratio: auto; }
+.visual-image > .kdh-image-visual > img { height: 100%; max-height: none; }
+.kdh-image-thumb { width: 96px; margin-bottom: 12px; border-radius: 12px; }
+.kdh-image-icon { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 6px; }
+.kdh-image-icon > .kdh-image-content { width: 28px; height: 28px; }
+/* Keep the project gallery and thumbnail dimensions identical before/after load. */
+.kdh-image-square > .kdh-image-content { height: 100%; max-height: none; object-fit: contain; }
+.kdh-image-thumb > .kdh-image-content { width: 100%; height: 100%; object-fit: contain; margin: 0; }
+.kdh-loading { width: 100%; margin: 16px auto; }
+.kdh-loading-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.kdh-loading-card { min-width: 0; border-radius: 20px; padding: 14px; background: rgba(204,197,185,.12); border: 1px solid rgba(204,197,185,.25); }
+.kdh-loading-block { width: 100%; aspect-ratio: 1 / 1; }
+.kdh-loading-lines { display: grid; gap: 10px; padding: 16px 0 6px; }
+.kdh-line { height: 12px; border-radius: 8px; width: 100%; }
+.kdh-line-title { height: 20px; width: 62%; }
+.kdh-line-short { width: 75%; }
+.kdh-loading-page .kdh-loading-block { aspect-ratio: 16 / 7; max-height: 340px; }
+.kdh-loading-skills .kdh-loading-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.kdh-loading-skills .kdh-loading-card { padding: 10px; }
+.kdh-loading-skills .kdh-loading-block { width: 28px; height: 28px; margin: auto; border-radius: 6px; }
+.kdh-loading-skills .kdh-line:not(.kdh-line-title) { display: none; }
+.kdh-loading-skills .kdh-line-title { width: 80%; height: 12px; margin: auto; }
+.kdh-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (min-width: 640px) { .kdh-loading-cards .kdh-loading-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (min-width: 1024px) { .kdh-loading-cards .kdh-loading-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } .kdh-loading-skills .kdh-loading-grid { grid-template-columns: repeat(6,minmax(0,1fr)); } }
+@media (max-width: 980px) { .overview-image-wrap > .kdh-image-cover { height: 420px; } }
+@media (max-width: 768px) { .overview-image-wrap > .kdh-image-cover { height: 280px; } .visual-image > .kdh-image-visual { height: auto; aspect-ratio: 1/1; max-height: 490px; } }
+@media (prefers-reduced-motion: reduce) { .kdh-shimmer { animation: none; } .kdh-image-frame > .kdh-image-content { transition: none; } }
+.kdh-image-frame > .kdh-image-content { position: absolute; inset: 0; }
+.project-image.kdh-empty-square { height: auto; aspect-ratio: 1 / 1; }

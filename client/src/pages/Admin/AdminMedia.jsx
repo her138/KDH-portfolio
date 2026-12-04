@@ -1,3 +1,4 @@
+import { SkeletonImage, LoadingSkeleton } from '../../components/KDHSkeleton';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
@@ -109,12 +110,12 @@ export default function AdminMedia() {
       </label>
       {error && <p role="alert" className="text-red-500">{error}</p>}
       {notice && <p role="status" className="text-green-600">{notice}</p>}
-      {loading && <p>Loading images...</p>}
+      {loading && <LoadingSkeleton variant="cards" label="Loading images"/>}
       {!loading && images.length === 0 && !error && <p>No uploaded images yet.</p>}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {images.map((image) => (
           <article key={image.path} className="glass-card p-4 space-y-3">
-            <img src={image.url} alt="Uploaded portfolio asset" loading="lazy"
+            <SkeletonImage variant="square" src={image.url} alt="Uploaded portfolio asset" loading="lazy"
               className="w-full h-44 object-contain rounded-lg bg-white/10" />
             <label className="block text-xs">
               Image URL

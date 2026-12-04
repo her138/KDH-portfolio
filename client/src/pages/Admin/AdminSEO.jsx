@@ -1,0 +1,13 @@
+import React,{useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {supabase} from '../../lib/supabase';
+import {DEFAULT_SEO} from '../../lib/seoDefaults';
+import './AdminSEO.css';
+export default function AdminSEO(){
+ const [path,setPath]=useState('/'),[rows,setRows]=useState({}),[busy,setBusy]=useState(true),[notice,setNotice]=useState('');
+ useEffect(()=>{let live=true;supabase.from('kdh_page_seo').select('path,title,description').then(({data,error})=>{if(!live)return;if(error)setNotice(error.message);else setRows(Object.fromEntries((data||[]).map(r=>[r.path,r])));setBusy(false);});return()=>{live=false;};},[]);
+ const form=rows[path]||DEFAULT_SEO[path];
+ const edit=(field,value)=>setRows(prev=>({...prev,[path]:{...form,[field]:value}}));
+ async function save(e){e.preventDefault();setBusy(true);setNotice('');try{const {data,error}=await supabase.from('kdh_page_seo').upsert({path,title:form.title.trim(),description:form.description.trim()}).select('path');if(error||!data?.length)throw error||new Error('No row saved');setNotice('SEO settings saved. Regenerate the production SEO files before redeploying.');}catch(e){setNotice(e.message);}finally{setBusy(false);}}
+ return <main className="kdh-seo space-y-5"><h1>SEO Manager</h1><p>Manage public page titles and descriptions. Project SEO is in <Link to="/admin/projects" className="underline">Project Studio</Link>.</p><form className="glass-card p-6 space-y-4" onSubmit={save}><label>Public page<select disabled={busy} value={path} onChange={e=>{setPath(e.target.value);setNotice('');}}>{Object.keys(DEFAULT_SEO).map(p=><option key={p}>{p}</option>)}</select></label><label>Meta title ({form.title.length}/60 suggested)<input required maxLength={200} value={form.title} onChange={e=>edit('title',e.target.value)}/></label><label>Meta description ({form.description.length}/160 suggested)<textarea required maxLength={500} rows={4} value={form.description} onChange={e=>edit('description',e.target.value)}/></label><div className="kdh-search-preview"><small>Illustrative Google preview · {import.meta.env.VITE_SITE_URL||'Production domain not set'}{path}</small><h3>{form.title}</h3><p>{form.description}</p></div><button className="kdh-primary" disabled={busy}>Save SEO settings</button>{notice&&<p role="status">{notice}</p>}</form><section className="glass-card p-6 space-y-3"><h2>Search tools</h2><p>Verify your actual domain and submit the generated sitemap after deployment. These links do not imply an account is connected.</p><a href="https://search.google.com/search-console" target="_blank" rel="noreferrer">Google Search Console ↗</a><br/><a href="https://www.bing.com/webmasters/" target="_blank" rel="noreferrer">Bing Webmaster Tools ↗</a></section></main>;
+}

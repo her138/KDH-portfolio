@@ -1,3 +1,4 @@
+import { SkeletonImage, LoadingSkeleton } from '../../components/KDHSkeleton';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -13,6 +14,8 @@ import {
 import GlassButton from '../../components/GlassButton';
 import { supabase } from '../../lib/supabase';
 import './ProjectOverview.css';
+import {safeWebUrl} from '../../lib/seoDefaults';
+import './KDHCaseStudy.css';
 
 const projectOverviews = {
   'drum-kit': {
@@ -429,7 +432,7 @@ const ProjectOverview = () => {
       const { data, error: fetchError } = await supabase
         .from('projects')
         .select(
-          'id, slug, title, description, technologies, image_url, live_url, project_type'
+          'id, slug, title, description, technologies, image_url, live_url, project_type, image_alt, case_study, team_contributions, gallery'
         )
         .eq('slug', slug)
         .eq('is_published', true)
@@ -465,8 +468,12 @@ const ProjectOverview = () => {
         title: databaseProject.title,
         category:
           projectTypeLabels[databaseProject.project_type] ?? 'Project',
-        image: databaseProject.image_url ?? '',
-        liveUrl: databaseProject.live_url ?? '',
+        image: safeWebUrl(databaseProject.image_url,window.location.origin),
+        imageAlt: databaseProject.image_alt || databaseProject.title,
+        caseStudyText: databaseProject.case_study,
+        teamContributions: databaseProject.team_contributions,
+        gallery: Array.isArray(databaseProject.gallery)?databaseProject.gallery.filter(g=>g&&safeWebUrl(g.url,window.location.origin)).slice(0,15):[],
+        liveUrl: safeWebUrl(databaseProject.live_url,window.location.origin),
         tools: Array.isArray(databaseProject.technologies)
           ? databaseProject.technologies
           : [],
@@ -478,7 +485,7 @@ const ProjectOverview = () => {
     return (
       <main className="project-overview-page">
         <section className="overview-not-found">
-          <p role="status">Loading project...</p>
+          <LoadingSkeleton label="Loading project"/>
         </section>
       </main>
     );
@@ -535,7 +542,7 @@ const ProjectOverview = () => {
 
             <div className="overview-image-wrap">
               {project.image ? (
-                <img src={project.image} alt={project.title} />
+                <SkeletonImage variant="cover" src={project.image} alt={project.imageAlt} />
               ) : (
                 <p>Project preview coming soon.</p>
               )}
@@ -645,6 +652,9 @@ const ProjectOverview = () => {
             type="mockups"
           />
 
+          {project.caseStudyText&&<section className="case-study-section"><h2>Project case study</h2><p className="kdh-public-case">{project.caseStudyText}</p></section>}
+          {project.teamContributions&&<section className="case-study-section"><h2>Team & individual contributions</h2><p className="kdh-public-case">{project.teamContributions}</p></section>}
+          {project.gallery.length>0&&<section className="case-study-section"><h2>Project gallery</h2><div className="kdh-gallery-public">{project.gallery.map((g,i)=><figure key={i}><SkeletonImage variant="square" loading="lazy" decoding="async" src={safeWebUrl(g.url,window.location.origin)} alt={typeof g.alt==='string'?g.alt:project.title}/><figcaption>{typeof g.alt==='string'?g.alt:''}</figcaption></figure>)}</div></section>}
           <div className="overview-bottom-cta">
             <span className="case-study-kicker">LET'S WORK TOGETHER</span>
             <h2>Have a project in mind?</h2>
@@ -767,7 +777,7 @@ const VisualCaseStudySection = ({
             key={`${item.title}-${index}`}
           >
             <div className="visual-image">
-              <img src={item.image} alt={item.title} loading="lazy" />
+              <SkeletonImage variant="visual" src={item.image} alt={item.title} loading="lazy" />
             </div>
 
             <div className="visual-card-content">

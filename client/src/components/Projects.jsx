@@ -1,3 +1,4 @@
+import { SkeletonImage, LoadingSkeleton } from './KDHSkeleton';
 // src/components/Projects.jsx
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
@@ -35,7 +36,7 @@ const Projects = () => {
     async function loadProjects() {
       const { data, error } = await supabase
         .from('projects')
-        .select('id, title, slug, description, technologies, image_url, github_url, live_url, overview_url, project_type, featured, sort_order, created_at')
+        .select('id, title, slug, description, technologies, image_url, image_alt, github_url, live_url, overview_url, project_type, featured, sort_order, created_at')
         .eq('is_published', true)
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
@@ -54,6 +55,8 @@ const Projects = () => {
           software: Array.isArray(project.technologies)
             ? project.technologies : [],
           image: project.image_url ?? '',
+          imageAlt: project.image_alt || project.title,
+          slug: project.slug,
           projectUrl: project.live_url ?? '',
           overviewUrl: project.overview_url ?? '',
           projectType: project.project_type === 'ui_ux'
@@ -103,7 +106,7 @@ const Projects = () => {
       ? projectsData
       : projectsData.filter((project) => project.projectType === filter);
 
-  const displayedProjects = filteredProjects.slice(0, 6);
+  const displayedProjects = [...filteredProjects].sort((a,b)=>Number(b.featured)-Number(a.featured)).slice(0, 6);
 
   const openProject = (url) => {
     if (!isSafeProjectLink(url)) return;
@@ -151,7 +154,7 @@ const Projects = () => {
             ))}
           </div>
 
-          {isLoading && <p role="status" className="text-center mb-6">Loading projects...</p>}
+          {isLoading && <LoadingSkeleton variant="cards" label="Loading projects"/>}
           {loadError && <p role="alert" className="text-center mb-6 text-red-500">Could not load projects: {loadError}</p>}
           {!isLoading && !loadError && projectsData.length === 0 && (
             <p className="text-center mb-6">No published projects yet.</p>
@@ -182,14 +185,14 @@ const Projects = () => {
                 >
                   <div className="relative overflow-hidden rounded-xl">
                     {project.image ? (
-                      <img
+                      <SkeletonImage variant="square"
                         src={project.image}
-                        alt={`Preview of ${project.title}`}
+                        alt={project.imageAlt}
                         loading="lazy"
                         className="project-image"
                       />
                     ) : (
-                      <div className="project-image flex items-center justify-center bg-[#CCC5B9]/30 dark:bg-[#333] text-[#403D39] dark:text-[#B0B0B0]">
+                      <div className="project-image kdh-empty-square flex items-center justify-center bg-[#CCC5B9]/30 dark:bg-[#333] text-[#403D39] dark:text-[#B0B0B0]">
                         Project preview coming soon
                       </div>
                     )}
@@ -277,9 +280,9 @@ const Projects = () => {
               >
                 <div className="grid md:grid-cols-2 gap-6">
                   {selectedProject.image ? (
-                    <img
+                    <SkeletonImage variant="square"
                       src={selectedProject.image}
-                      alt={`Preview of ${selectedProject.title}`}
+                      alt={selectedProject.imageAlt}
                       className="w-full img-rounded"
                     />
                   ) : (
@@ -335,11 +338,9 @@ const Projects = () => {
                           </GlassButton>
                         )}
 
-                      {selectedProject.overviewUrl && (
+                      {selectedProject.slug && (
                           <GlassButton
-                          onClick={() =>
-                            openOverview(selectedProject.overviewUrl)
-                          }
+                          href={`/project-overview/${encodeURIComponent(selectedProject.slug)}`}
                           className="flex-1"
                         >
                           Project Overview

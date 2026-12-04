@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import ReplyActions from './ReplyActions';
 
 const PAGE_SIZE = 20;
 const STATUS_LABELS = [
@@ -21,12 +22,6 @@ function formatDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleString('en-ZA', { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-function whatsappLink(value) {
-  let digits = String(value || '').replace(/\D/g, '');
-  if (/^0[678]/.test(digits)) digits = `27${digits.slice(1)}`;
-  return digits.length >= 9 && digits.length <= 15 ? `https://wa.me/${digits}` : null;
 }
 
 export default function AdminEnquiries() {
@@ -159,8 +154,8 @@ export default function AdminEnquiries() {
         </div>
         {loading && <p>Loading enquiries…</p>}
         {!loading && visible.length === 0 && <p>No enquiries match these filters.</p>}
-        {visible.map((item) => (
-          <article key={item.id} className="glass-card p-5 flex flex-wrap justify-between gap-4 items-center">
+        {visible.map((item,index) => (
+          <article key={item.id} className="glass-card p-5 flex flex-wrap justify-between gap-4 items-center kdh-chat-enter" style={{'--delay': `${Math.min(index,6)*85}ms`}}>
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-3">
                 <h3 className="font-semibold text-lg">{item.full_name}</h3>
@@ -218,14 +213,7 @@ export default function AdminEnquiries() {
             <h3 className="font-semibold">Client's description</h3>
             <p className="whitespace-pre-wrap break-words text-[#403D39] dark:text-[#B0B0B0]">{selected.description}</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <a href={`mailto:${selected.email}?subject=${encodeURIComponent('Re: Your project enquiry')}`}
-              className="underline text-[#EB5E28]">Reply by email</a>
-            {whatsappLink(selected.phone) && (
-              <a href={whatsappLink(selected.phone)} target="_blank" rel="noopener noreferrer"
-                className="underline text-[#EB5E28]">Contact via WhatsApp</a>
-            )}
-          </div>
+          <ReplyActions key={selected.id} email={selected.email} phone={selected.phone} subject="Your project enquiry" />
           <div className="grid md:grid-cols-2 gap-4">
             <label className="block space-y-2">
               <span>Enquiry status</span>

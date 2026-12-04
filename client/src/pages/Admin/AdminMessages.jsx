@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import ReplyActions from './ReplyActions';
 
 export default function AdminMessages() {
   const navigate = useNavigate();
@@ -148,10 +149,11 @@ export default function AdminMessages() {
 
       {!loading && (
         <div className="space-y-5">
-          {messages.map((item) => (
+          {messages.map((item, index) => (
             <article
               key={item.id}
-              className="glass-card p-6 space-y-4"
+              className="glass-card p-6 space-y-4 kdh-chat-enter"
+              style={{'--delay': `${Math.min(index, 6) * 85}ms`}}
             >
               <div className="flex flex-wrap justify-between gap-4">
                 <div>
@@ -186,11 +188,12 @@ export default function AdminMessages() {
                   {item.subject || 'No subject'}
                 </h3>
 
-                <p className="mt-3 whitespace-pre-wrap break-words">
+                <p className="mt-3 kdh-message-bubble">
                   {item.message}
                 </p>
               </div>
 
+              <ReplyActions email={item.email} subject={item.subject} />
               <div className="flex flex-wrap gap-3 pt-3">
                 <button
                   disabled={busyId === item.id}

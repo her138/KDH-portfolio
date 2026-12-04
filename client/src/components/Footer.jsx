@@ -124,6 +124,7 @@ const Footer = () => {
       <div className="container-custom flex flex-wrap gap-4 pb-4 text-sm text-[#403D39] dark:text-[#CCC5B9]">
         <a href="/services" className="hover:text-[#EB5E28]">Services</a>
         <a href="/request-project" className="hover:text-[#EB5E28]">Request a Project</a>
+        {import.meta.env.VITE_CLIENT_ACCOUNTS_ENABLED === 'true' && <a href="/client/account" className="hover:text-[#EB5E28]">Client account</a>}
         <a href="/privacy" className="hover:text-[#EB5E28]">Privacy</a>
         <a href="/terms" className="hover:text-[#EB5E28]">Terms</a>
       </div>

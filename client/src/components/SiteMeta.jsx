@@ -1,61 +1,43 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-
-const HOME_TITLE = 'MasterCraft by Kyle | Web Development & Design';
-const HOME_DESCRIPTION = 'Portfolio of web development and design projects. Explore my work, request a website or application, and get in touch.';
-
-const ROUTE_META = {
-  '/': { title: HOME_TITLE, description: HOME_DESCRIPTION },
-  '/projects': { title: 'Projects | MasterCraft by Kyle', description: 'Browse web development, design and portfolio projects.' },
-  '/services': { title: 'Services | MasterCraft by Kyle', description: 'Explore website development, web applications, redesigns and design services.' },
-  '/request-project': { title: 'Request a Project | MasterCraft by Kyle', description: 'Request a project quotation or consultation and describe what you need built.' },
-  '/privacy': { title: 'Privacy Notice | MasterCraft by Kyle', description: 'Read how personal details submitted through the portfolio are handled.' },
-  '/terms': { title: 'Service & Booking Terms | MasterCraft by Kyle', description: 'Read the terms for requesting project quotes and consultations.' },
-};
-
-function setMeta(key, content, attribute = 'name') {
-  let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
-  if (!element) {
-    element = document.createElement('meta');
-    element.setAttribute(attribute, key);
-    document.head.appendChild(element);
-  }
-  element.setAttribute('content', content);
+import {useEffect} from 'react';
+import {useLocation} from 'react-router-dom';
+import {supabase} from '../lib/supabase';
+import {DEFAULT_SEO,projectSeo,safeWebUrl,validSlug} from '../lib/seoDefaults';
+function meta(key,value,attr='name'){
+ let e=document.head.querySelector(`meta[${attr}="${key}"]`);
+ if(!value){e?.remove();return;} if(!e){e=document.createElement('meta');e.setAttribute(attr,key);document.head.appendChild(e);} e.content=value;
 }
-
-export default function SiteMeta() {
-  const location = useLocation();
-
-  useEffect(() => {
-    const path = location.pathname.replace(/\/$/, '') || '/';
-    const admin = path.startsWith('/admin');
-    const project = path.startsWith('/project-overview/');
-    const details = project
-      ? { title: 'Project Case Study | MasterCraft by Kyle', description: 'Explore a portfolio project and its implementation.' }
-      : ROUTE_META[path];
-    const info = details || { title: 'Page Not Found | MasterCraft by Kyle', description: HOME_DESCRIPTION };
-    const noIndex = admin || !details;
-    const base = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '');
-    const canonical = new URL(path, `${base}/`).href;
-
-    document.title = info.title;
-    setMeta('description', info.description);
-    setMeta('robots', noIndex ? 'noindex,nofollow' : 'index,follow');
-    setMeta('og:title', info.title, 'property');
-    setMeta('og:description', info.description, 'property');
-    setMeta('og:type', 'website', 'property');
-    setMeta('og:url', canonical, 'property');
-    setMeta('twitter:card', 'summary_large_image');
-    const ogImage = import.meta.env.VITE_OG_IMAGE;
-    if (ogImage) setMeta('og:image', ogImage, 'property');
-    let link = document.head.querySelector('link[rel="canonical"]');
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'canonical';
-      document.head.appendChild(link);
-    }
-    link.href = canonical;
-  }, [location.pathname]);
-
-  return null;
+export default function SiteMeta(){
+ const {pathname}=useLocation();
+ useEffect(()=>{
+  let active=true;
+  const path=pathname.replace(/\/$/,'')||'/';
+  const base=safeWebUrl(import.meta.env.VITE_SITE_URL,window.location.origin)||window.location.origin;
+  const canonical=new URL(path,base).href;
+  const match=path.match(/^\/project-overview\/([^/]+)$/);
+  function apply(info,index){
+   if(!active)return;
+   document.title=info.title;meta('description',info.description);meta('robots',index?'index,follow':'noindex,nofollow');
+   meta('og:title',info.title,'property');meta('og:description',info.description,'property');meta('og:type','website','property');meta('og:url',index?canonical:'','property');
+   const image=index?safeWebUrl(info.image||import.meta.env.VITE_OG_IMAGE,base):'';
+   meta('og:image',image,'property');meta('twitter:card',image?'summary_large_image':'summary');
+   let link=document.head.querySelector('link[rel="canonical"]');
+   if(index){if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link);}link.href=canonical;}else link?.remove();
+   let schema=document.getElementById('kdh-seo-schema');schema?.remove();
+   if(index&&path==='/'){schema=document.createElement('script');schema.type='application/ld+json';schema.id='kdh-seo-schema';schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'MasterCraft by Kyle',url:canonical});document.head.appendChild(schema);}
+  }
+  async function load(){
+   if(Object.hasOwn(DEFAULT_SEO,path)){
+    apply(DEFAULT_SEO[path],true);
+    const {data,error}=await supabase.from('kdh_page_seo').select('title,description').eq('path',path).maybeSingle();
+    if(!error&&data)apply(data,true);
+   }else if(match&&validSlug(match[1])){
+    // Clear inherited private-route metadata on client navigation, while preserving static project head on direct load.
+    if(document.head.querySelector('link[rel="canonical"]')?.href!==canonical){apply({title:'Project case study | MasterCraft by Kyle',description:'Explore a portfolio project.'},true);}
+    const {data,error}=await supabase.from('projects').select('title,description,seo_title,seo_description,image_url').eq('slug',match[1]).eq('is_published',true).maybeSingle();
+    if(!error&&data)apply(projectSeo(data),true);else apply({title:'Project unavailable | MasterCraft by Kyle',description:''},false);
+   }else apply({title:'KDH | Account or unavailable page',description:''},false);
+  }
+  load().catch(()=>apply({title:'MasterCraft by Kyle',description:''},false));
+  return()=>{active=false;};
+ },[pathname]);return null;
 }

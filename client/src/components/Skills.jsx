@@ -1,3 +1,4 @@
+import { SkeletonImage, LoadingSkeleton } from './KDHSkeleton';
 // client/src/components/Skills.jsx
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -95,7 +96,7 @@ export default function Skills() {
             Technologies &amp; Languages
           </h2>
 
-          {loading && <p role="status" className="text-center mb-6">Loading skills...</p>}
+          {loading && <LoadingSkeleton variant="skills" label="Loading skills"/>}
           {error && <p role="alert" className="text-center text-red-500 mb-6">Skills unavailable: {error}</p>}
           {!loading && !error && skills.length === 0 && (
             <p className="text-center mb-6">No published skills yet.</p>
@@ -118,7 +119,7 @@ export default function Skills() {
                 <motion.div key={skill.id} variants={itemVariants}>
                   <div className="skill-button">
                     {customIcon ? (
-                      <img src={skill.icon_url} alt="" width={28} height={28} loading="lazy" />
+                      <SkeletonImage variant="icon" src={skill.icon_url} alt="" width={28} height={28} loading="lazy" />
                     ) : (
                       <Icon size={28} style={{ color }} aria-hidden="true" />
                     )}

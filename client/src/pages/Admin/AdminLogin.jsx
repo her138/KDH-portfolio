@@ -1,10 +1,17 @@
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Turnstile } from '@marsidev/react-turnstile';
+import './AdminAuth.css';
 import { supabase } from '../../lib/supabase';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const siteKey = import.meta.env.VITE_AUTH_TURNSTILE_SITE_KEY;
+  const [token,setToken]=useState('');
+  const [attempt,setAttempt]=useState(0);
+  const [show,setShow]=useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -12,6 +19,7 @@ export default function AdminLogin() {
 
   async function handleLogin(e) {
     e.preventDefault();
+    if (loading || (siteKey && !token)) return;
     setLoading(true);
     setError('');
 
@@ -20,12 +28,13 @@ export default function AdminLogin() {
         await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
+          ...(siteKey ? {options:{captchaToken:token}} : {}),
         });
 
       if (loginError) throw loginError;
 
       const { data: isAdmin, error: accessError } =
-        await supabase.rpc('is_portfolio_admin');
+        await supabase.rpc('kdh_is_admin_identity');
 
       if (accessError || isAdmin !== true) {
         await supabase.auth.signOut();
@@ -34,17 +43,18 @@ export default function AdminLogin() {
 
       navigate('/admin', { replace: true });
     } catch (err) {
-      setError(err.message || 'Unable to sign in.');
+      setError('Unable to sign in. Check your credentials or request password recovery.');
     } finally {
       setLoading(false);
+      setToken('');setAttempt(x=>x+1);
     }
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4">
+    <main className="kdh-auth">
       <form
         onSubmit={handleLogin}
-        className="glass-card w-full max-w-md p-8 space-y-5"
+        className="kdh-auth-card"
       >
         <h1 className="text-3xl font-playfair font-semibold">
           KDH Admin Login
@@ -75,7 +85,7 @@ export default function AdminLogin() {
           </label>
           <input
             id="admin-password"
-            type="password"
+            type={show ? "text" : "password"}
             autoComplete="current-password"
             required
             value={password}
@@ -84,6 +94,10 @@ export default function AdminLogin() {
           />
         </div>
 
+        <button type="button" onClick={()=>setShow(v=>!v)}>{show?"Hide":"Show"} password</button>
+        <Link to="/admin/forgot-password">Forgot password?</Link>
+        {location.state?.passwordChanged && <p role="status">Password updated. Please sign in again.</p>}
+        {siteKey && <Turnstile key={attempt} siteKey={siteKey} onSuccess={setToken} onExpire={()=>setToken('')} onError={()=>setToken('')} />}
         {error && (
           <p role="alert" className="text-red-500 text-sm">
             {error}
@@ -92,8 +106,8 @@ export default function AdminLogin() {
 
         <button
           type="submit"
-          disabled={loading}
-          className="w-full bg-[#252422] text-white rounded-lg p-3 disabled:opacity-50"
+          disabled={loading || Boolean(siteKey && !token)}
+          className="kdh-auth-primary"
         >
           {loading ? 'Signing in...' : 'Sign In'}
         </button>

@@ -1,7 +1,9 @@
+import { SkeletonImage } from '../../components/KDHSkeleton';
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import ProjectImageUpload from '../../components/ProjectImageUpload';
+import './AdminSEO.css';
 
 const EMPTY_FORM = {
   title: '',
@@ -16,10 +18,10 @@ const EMPTY_FORM = {
   featured: false,
   is_published: false,
   sort_order: 0,
+  seo_title: '', seo_description: '', image_alt: '', case_study: '', team_contributions: '', gallery: [], is_archived: false,
 };
 
 const inputClass = 'w-full border rounded-lg p-3 text-black bg-white';
-const buttonClass = 'bg-[#252422] text-white rounded-lg px-5 py-3';
 
 function validLink(value) {
   if (!value) return true;
@@ -36,6 +38,10 @@ function validLink(value) {
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [editorOpen, setEditorOpen] = useState(params.get('new') === '1');
+  const [filter,setFilter] = useState('all');
+  const [search,setSearch] = useState('');
   const [projects, setProjects] = useState([]);
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [editingId, setEditingId] = useState(null);
@@ -70,6 +76,7 @@ export default function AdminDashboard() {
   }
 
   function editProject(project) {
+    setEditorOpen(true);
     setEditingId(project.id);
     setForm({
       title: project.title ?? '',
@@ -86,11 +93,13 @@ export default function AdminDashboard() {
       featured: Boolean(project.featured),
       is_published: Boolean(project.is_published),
       sort_order: project.sort_order ?? 0,
+      seo_title: project.seo_title ?? '', seo_description: project.seo_description ?? '', image_alt: project.image_alt ?? '', case_study: project.case_study ?? '', team_contributions: project.team_contributions ?? '', gallery: Array.isArray(project.gallery) ? project.gallery.filter(x=>x && typeof x==='object').map(x=>({url:String(x.url||''),alt:String(x.alt||'')})) : [], is_archived: Boolean(project.is_archived),
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function resetForm() {
+    setEditorOpen(false);
     setEditingId(null);
     setForm({ ...EMPTY_FORM });
   }
@@ -121,6 +130,7 @@ export default function AdminDashboard() {
         }
       }
 
+      if(form.gallery.length>15 || form.gallery.some(x=>!x.url.trim() || !validLink(x.url.trim()) || !x.alt.trim())) throw new Error('Each gallery image needs a valid HTTPS/local URL and alt description (max 15).');
       const payload = {
         title,
         slug,
@@ -132,10 +142,12 @@ export default function AdminDashboard() {
         image_url: String(form.image_url ?? '').trim() || null,
         live_url: String(form.live_url ?? '').trim() || null,
         github_url: String(form.github_url ?? '').trim() || null,
-        overview_url: String(form.overview_url ?? '').trim() || null,
+        overview_url: String(form.overview_url ?? '').trim() || `/project-overview/${slug}`,
         project_type: form.project_type || 'website',
         featured: Boolean(form.featured),
-        is_published: Boolean(form.is_published),
+        is_published: Boolean(form.is_published) && !form.is_archived,
+        is_archived: Boolean(form.is_archived),
+        seo_title: form.seo_title.trim(), seo_description: form.seo_description.trim(), image_alt: form.image_alt.trim(), case_study: form.case_study.trim(), team_contributions: form.team_contributions.trim(), gallery: form.gallery.map(x=>({url:x.url.trim(),alt:x.alt.trim()})),
         sort_order: Number(form.sort_order) || 0,
       };
 
@@ -165,7 +177,7 @@ export default function AdminDashboard() {
     try {
       const { data, error: dbError } = await supabase
         .from('projects')
-        .update({ is_published: !project.is_published })
+        .update({ is_published: !project.is_published, is_archived: false })
         .eq('id', project.id)
         .select('id');
 
@@ -179,32 +191,13 @@ export default function AdminDashboard() {
     }
   }
 
-  async function deleteProject(project) {
-    if (!window.confirm(`Permanently delete "${project.title}"?`)) return;
-
-    setBusyId(project.id);
-    setError('');
-    setMessage('');
-    try {
-      const { data, error: dbError } = await supabase
-        .from('projects')
-        .delete()
-        .eq('id', project.id)
-        .select('id');
-
-      if (dbError) throw dbError;
-      if (!data?.length) throw new Error('No project was deleted.');
-
-      if (editingId === project.id) resetForm();
-      setMessage('Project deleted.');
-      await loadProjects();
-    } catch (err) {
-      setError(err.message || 'Unable to delete project.');
-    } finally {
-      setBusyId(null);
-    }
+  async function archiveProject(project) {
+    if(!window.confirm(`Archive ${project.title}? It will be removed from public pages.`))return;
+    setBusyId(project.id);setError('');
+    try {const {data,error}=await supabase.from('projects').update({is_archived:true,is_published:false}).eq('id',project.id).select('id');if(error||!data?.length)throw error||new Error('No project updated');await loadProjects();}catch(e){setError(e.message);}finally{setBusyId(null);}
   }
-
+  function duplicateProject(project) {editProject(project);setEditingId(null);setForm(prev=>({...prev,title:prev.title+' (copy)',slug:'',overview_url:'',is_archived:false,is_published:false,featured:false}));}
+  function editGallery(index,field,value){setForm(prev=>({...prev,gallery:prev.gallery.map((g,i)=>i===index?{...g,[field]:value}:g)}));}
   async function logout() {
     setError('');
     const { error: logoutError } = await supabase.auth.signOut();
@@ -218,38 +211,16 @@ export default function AdminDashboard() {
   return (
     <main className="container-custom py-12 space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-playfair font-bold">Portfolio Dashboard</h1>
+        <h1 className="text-3xl font-playfair font-bold">Project Studio</h1>
         <button type="button" onClick={logout} className="underline">Logout</button>
       </div>
 
-      <nav aria-label="Admin dashboard" className="flex flex-wrap gap-3">
-        <button type="button" onClick={() => navigate('/admin/messages')} className={buttonClass}>
-          View Contact Messages
-        </button>
-        <button type="button" onClick={() => navigate('/admin/skills')} className={buttonClass}>
-          Manage Skills
-        </button>
-        <button type="button" onClick={() => navigate('/admin/about')} className={buttonClass}>
-          Edit About Me
-        </button>
-        <button type="button" onClick={() => navigate('/admin/experience')} className={buttonClass}>
-          Manage Experience
-        </button>
-        <button type="button" onClick={() => navigate('/admin/reviews')} className={buttonClass}>
-          Manage Client Reviews
-        </button>
-        <button type="button" onClick={() => navigate('/admin/enquiries')} className={buttonClass}>
-          Project Enquiries
-        </button>
-        <button type="button" onClick={() => navigate('/admin/media')} className={buttonClass}>
-          Image Library
-        </button>
-      </nav>
+      <div className="kdh-project-toolbar"><button className="kdh-primary" onClick={()=>{resetForm();setEditorOpen(true);}}>+ New project</button><input className="kdh-search" placeholder="Search projects" value={search} onChange={e=>setSearch(e.target.value)}/>{['all','published','draft','archived'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div>
 
       {error && <p role="alert" className="text-red-500">{error}</p>}
       {message && <p role="status" className="text-green-600">{message}</p>}
 
-      <section className="glass-card p-6 space-y-5">
+      {editorOpen && <section className="glass-card p-6 space-y-5">
         <h2 className="text-2xl font-semibold">
           {editingId ? 'Edit Project' : 'Add New Project'}
         </h2>
@@ -340,11 +311,27 @@ export default function AdminDashboard() {
           </label>
 
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={form.is_published}
+            <input type="checkbox" checked={form.is_published} disabled={form.is_archived}
               onChange={(event) => updateField('is_published', event.target.checked)} />
             Publish Project
           </label>
 
+          <section className="kdh-project-extra space-y-4 border rounded-xl p-4">
+            <h3>Case study & team contributions</h3>
+            <p className="text-sm">Public when published. Do not include confidential client information.</p>
+            <label>Case study (goals, process, outcome)<textarea rows={7} maxLength={20000} className={inputClass} value={form.case_study} onChange={e=>updateField('case_study',e.target.value)}/></label>
+            <label>Team credits & your individual contribution<textarea rows={5} maxLength={10000} className={inputClass} value={form.team_contributions} onChange={e=>updateField('team_contributions',e.target.value)}/></label>
+            <label>Cover image alt description<input className={inputClass} maxLength={300} value={form.image_alt} onChange={e=>updateField('image_alt',e.target.value)}/></label>
+            <h3>Project gallery</h3><p className="text-sm">Images are stored in your public media bucket. Draft image URLs are not private.</p>
+            {form.gallery.map((g,i)=><div className="kdh-gallery-row" key={i}><label>Image URL<input className={inputClass} value={g.url} onChange={e=>editGallery(i,'url',e.target.value)}/></label><label>Image description (alt text)<input className={inputClass} maxLength={300} value={g.alt} onChange={e=>editGallery(i,'alt',e.target.value)}/></label><button type="button" disabled={saving} onClick={()=>setForm(p=>({...p,gallery:p.gallery.filter((_,j)=>j!==i)}))}>Remove from gallery</button></div>)}
+            {form.gallery.length<15&&<><button className="kdh-primary" type="button" onClick={()=>setForm(p=>({...p,gallery:[...p.gallery,{url:'',alt:''}]}))}>+ Add image URL</button><ProjectImageUpload onUploaded={url=>setForm(p=>p.gallery.length>=15?p:{...p,gallery:[...p.gallery,{url,alt:''}]})}/></>}
+            <details className="glass-card p-4"><summary>Preview draft content (local only)</summary><h3>{form.title||'Untitled project'}</h3><p className="kdh-public-case">{form.description}</p><p className="kdh-public-case">{form.case_study}</p><p className="kdh-public-case">{form.team_contributions}</p>{form.image_url&&validLink(form.image_url)&&<SkeletonImage variant="square" className="max-w-full rounded-lg" src={form.image_url} alt={form.image_alt||form.title}/>}</details>
+            <h3>Search engine optimisation</h3>
+            <label>Meta title ({form.seo_title.length}/60 suggested)<input maxLength={200} className={inputClass} value={form.seo_title} onChange={e=>updateField('seo_title',e.target.value)} placeholder={form.title+' | MasterCraft by Kyle'}/></label>
+            <label>Meta description ({form.seo_description.length}/160 suggested)<textarea maxLength={500} rows={4} className={inputClass} value={form.seo_description} onChange={e=>updateField('seo_description',e.target.value)} placeholder={form.description}/></label>
+            <div className="kdh-search-preview"><small>Illustrative Google preview</small><h3>{form.seo_title||form.title+' | MasterCraft by Kyle'}</h3><p>{form.seo_description||form.description}</p></div>
+            <label><input type="checkbox" checked={form.is_archived} onChange={e=>setForm(p=>({...p,is_archived:e.target.checked,is_published:e.target.checked?false:p.is_published}))}/> Archived (not public)</label>
+          </section>
           <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={saving}
               className="bg-[#252422] text-white px-6 py-3 rounded-lg disabled:opacity-50">
@@ -355,20 +342,20 @@ export default function AdminDashboard() {
             </button>
           </div>
         </form>
-      </section>
+      </section>}
 
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold">Manage Projects ({projects.length})</h2>
         {loading && <p>Loading projects...</p>}
         {!loading && projects.length === 0 && !error && <p>No projects found.</p>}
 
-        {projects.map((project) => (
+        {projects.filter(p => (filter==='all' || (filter==='archived' ? p.is_archived : filter==='published' ? p.is_published : !p.is_published && !p.is_archived)) && (p.title??'').toLowerCase().includes(search.toLowerCase())).map((project) => (
           <div key={project.id}
             className="glass-card p-5 flex flex-wrap justify-between items-center gap-4">
             <div>
-              <h3 className="font-semibold">{project.title}</h3>
+              {project.image_url && validLink(project.image_url) && <SkeletonImage variant="thumb" src={project.image_url} alt="" loading="lazy" className="w-24 h-16 object-cover rounded-lg mb-3"/>}<h3 className="font-semibold">{project.title}</h3>
               <p className="text-sm text-gray-500">
-                {project.is_published ? 'Published' : 'Unpublished'}
+                {project.is_archived ? 'Archived' : project.is_published ? 'Published' : 'Draft'}
               </p>
             </div>
             <div className="flex gap-3 flex-wrap">
@@ -380,11 +367,9 @@ export default function AdminDashboard() {
                 className="underline disabled:opacity-50">
                 {project.is_published ? 'Unpublish' : 'Publish'}
               </button>
-              <button type="button" disabled={busyId === project.id}
-                onClick={() => deleteProject(project)}
-                className="text-red-500 underline disabled:opacity-50">
-                Delete
-              </button>
+              <button type="button" disabled={busyId===project.id} onClick={()=>duplicateProject(project)} className="underline">Duplicate as draft</button>
+              {!project.is_archived&&<button type="button" disabled={busyId===project.id} onClick={()=>archiveProject(project)} className="underline">Archive</button>}
+              {project.is_published && <a className="underline" href={`/project-overview/${encodeURIComponent(project.slug)}`} target="_blank" rel="noopener noreferrer">View live</a>}
             </div>
           </div>
         ))}

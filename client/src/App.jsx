@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from './components/KDHSkeleton';
 
 import React, { Suspense, lazy, useEffect } from 'react';
 import {
@@ -18,12 +19,13 @@ import Reviews from './components/Reviews';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import SiteMeta from './components/SiteMeta';
+import VisitorActivity from './components/VisitorActivity';
 
 import PreviousSectionButton from './components/PreviousSectionButton';
 
 
 // Admin route protection
-import ProtectedAdmin from './pages/Admin/ProtectedAdmin';
+const ProtectedAdmin = lazy(() => import('./pages/Admin/ProtectedAdmin'));
 
 // Lazy-loaded public pages
 const AllProjects = lazy(() =>
@@ -54,6 +56,16 @@ const NotFound = lazy(() =>
   import('./pages/NotFound')
 );
 
+const AdminForgotPassword = lazy(() => import('./pages/Admin/AdminPassword').then(m => ({default:m.AdminForgotPassword})));
+const AdminResetPassword = lazy(() => import('./pages/Admin/AdminPassword').then(m => ({default:m.AdminResetPassword})));
+const ClientAuth = lazy(() => import('./pages/Client/ClientAuth').then(m => ({default:m.ClientAuth})));
+const ClientAccount = lazy(() => import('./pages/Client/ClientAuth').then(m => ({default:m.ClientAccount})));
+const ClientWorkspace = lazy(() => import('./pages/Client/ClientWorkspace'));
+const ClientReset = lazy(() => import('./pages/Client/ClientAuth').then(m => ({default:m.ClientReset})));
+const AdminSEO = lazy(() => import('./pages/Admin/AdminSEO'));
+const AdminActivity = lazy(() => import('./pages/Admin/AdminActivity'));
+const AdminOverview = lazy(() => import('./pages/Admin/AdminOverview'));
+const AdminSecurity = lazy(() => import('./pages/Admin/AdminSecurity'));
 // Lazy-loaded admin pages
 const AdminLogin = lazy(() =>
   import('./pages/Admin/AdminLogin')
@@ -164,16 +176,14 @@ function AppContent() {
       <ScrollToHash />
 
       <SiteMeta />
+      {!isAdminPage && !pathname.startsWith('/client/') && <VisitorActivity />}
 
       {!isAdminPage && <Header />}
 
       <Suspense
         fallback={
-          <main
-            className="container-custom section-padding"
-            role="status"
-          >
-            Loading page...
+          <main className="container-custom section-padding">
+            <LoadingSkeleton label="Loading page" />
           </main>
         }
       >
@@ -211,18 +221,26 @@ function AppContent() {
             element={<Terms />}
           />
 
+          <Route path="/client/login" element={<ClientAuth key="login" mode="login" />} />
+          <Route path="/client/register" element={<ClientAuth key="register" mode="register" />} />
+          <Route path="/client/forgot-password" element={<ClientAuth key="forgot" mode="forgot" />} />
+          <Route path="/client/reset-password" element={<ClientReset />} />
+          <Route path="/client/account" element={<ClientAccount />} />
+          <Route path="/client/workspace" element={<ClientWorkspace />} />
           {/* Admin authentication */}
           <Route
             path="/admin/login"
             element={<AdminLogin />}
           />
 
+          <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
+          <Route path="/admin/reset-password" element={<AdminResetPassword />} />
           {/* Protected admin pages */}
           <Route
             path="/admin"
             element={
               <ProtectedAdmin>
-                <AdminDashboard />
+                <AdminOverview />
               </ProtectedAdmin>
             }
           />
@@ -290,6 +308,11 @@ function AppContent() {
             }
           />
 
+          <Route path="/admin/projects" element={<ProtectedAdmin><AdminDashboard /></ProtectedAdmin>} />
+          <Route path="/admin/security" element={<ProtectedAdmin><AdminSecurity /></ProtectedAdmin>} />
+          <Route path="/admin/activity" element={<ProtectedAdmin><AdminActivity /></ProtectedAdmin>} />
+          <Route path="/admin/clients" element={<ProtectedAdmin><ClientWorkspace admin /></ProtectedAdmin>} />
+          <Route path="/admin/seo" element={<ProtectedAdmin><AdminSEO /></ProtectedAdmin>} />
           {/* Catch unknown URLs */}
           <Route path="*" element={<NotFound />} />
         </Routes>

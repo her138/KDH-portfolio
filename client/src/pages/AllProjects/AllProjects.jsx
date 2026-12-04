@@ -1,3 +1,4 @@
+import { SkeletonImage, LoadingSkeleton } from '../../components/KDHSkeleton';
 // src/pages/AllProjects/AllProjects.jsx
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -60,7 +61,7 @@ const AllProjects = () => {
       const { data, error: fetchError } = await supabase
         .from('projects')
         .select(
-          'id, slug, title, description, technologies, image_url, live_url, overview_url, project_type, sort_order, created_at'
+          'id, slug, title, description, technologies, image_url, image_alt, live_url, overview_url, project_type, sort_order, created_at'
         )
         .eq('is_published', true)
         .order('sort_order', { ascending: true })
@@ -88,6 +89,7 @@ const AllProjects = () => {
                 : [],
               description: item.description ?? '',
               image: item.image_url ?? '',
+              imageAlt: item.image_alt || item.title,
               projectUrl: item.live_url ?? '',
               overviewUrl: item.overview_url ?? '',
             };
@@ -125,7 +127,7 @@ const AllProjects = () => {
 
       <section className="all-projects-categories">
         <div className="container-custom">
-          {loading && <p role="status">Loading projects...</p>}
+          {loading && <LoadingSkeleton label="Loading projects"/>}
           {!loading && error && <p role="alert">{error}</p>}
           {!loading && !error && allProjects.length === 0 && (
             <p>No published projects are available yet.</p>
@@ -144,6 +146,7 @@ const AllProjects = () => {
               />
             );
           })}
+          {!loading && !error && allProjects.length>0 && <nav aria-label="All project case studies" className="mt-8 flex flex-wrap gap-3">{allProjects.filter(p=>p.slug).map(p=><Link key={p._id} className="tech-tag" to={`/project-overview/${encodeURIComponent(p.slug)}`}>{p.title}</Link>)}</nav>}
         </div>
       </section>
     </main>
@@ -209,9 +212,9 @@ const ProjectCategoryCarousel = ({ title, intro, projects }) => {
         <div className="project-carousel-layout">
           <div className="project-carousel-image">
             {activeProject.image ? (
-              <img
+              <SkeletonImage variant="carousel"
                 src={activeProject.image}
-                alt={activeProject.title}
+                alt={activeProject.imageAlt}
                 loading="lazy"
                 decoding="async"
               />
@@ -249,10 +252,9 @@ const ProjectCategoryCarousel = ({ title, intro, projects }) => {
                   </GlassButton>
                 )}
 
-              {activeProject.overviewUrl &&
-                activeProject.overviewUrl !== '#' && (
+              {activeProject.slug && (
                   <GlassButton
-                    onClick={() => openOverview(activeProject)}
+                    href={`/project-overview/${encodeURIComponent(activeProject.slug)}`}
                   >
                     Project Overview
                   </GlassButton>

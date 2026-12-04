@@ -17,6 +17,10 @@ export default function Privacy() {
           <p>Contact messages may include your name, email and message. Project requests may also include phone number, business name, requested services, indicative budget, timeline, preferred contact channel and a consultation date. We use this information to answer your enquiry, prepare a quotation and arrange an appointment only if you agree to it.</p>
         </section>
         <section className="space-y-2">
+          <h2 className="font-playfair text-2xl font-semibold">Optional visitor analytics</h2>
+          <p>If you choose to allow analytics, we record the public page visited, time and a randomly generated browser-session identifier. If signed in, your account may be linked to that activity and your email displayed to the administrator. This helps understand portfolio engagement. Analytics does not store raw IP addresses or device fingerprints. Records older than 30 days are removed during the next analytics recording or admin report. You can decline or change your preference using Privacy choices. Opting out stops future recording; contact us to request deletion of identifiable prior activity.</p>
+        </section>
+        <section className="space-y-2">
           <h2 className="font-playfair text-2xl font-semibold">Services involved</h2>
           <p>Supabase stores enquiries; Cloudflare Turnstile helps prevent automated spam. If configured, an email delivery provider may send transaction-related notifications. These providers can process information needed to operate the service. Your information is not offered for sale.</p>
         </section>
