@@ -1,10 +1,22 @@
 // client/src/components/Hero.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { FiArrowRight, FiMessageCircle, FiMapPin } from 'react-icons/fi';
 import GlassButton from './GlassButton';
 
+const expertise = ['Frontend Development', 'Backend Development', 'Responsive Design', 'Web Applications'];
+function ExpertiseBanner() {
+  const [paused, setPaused] = useState(false);
+  return <div className={`kdh-expertise ${paused ? 'is-paused' : ''}`} aria-label="Areas of expertise">
+    <div className="kdh-expertise-window"><div className="kdh-expertise-track">
+      {[0, 1].map(copy => <div key={copy} className="kdh-expertise-group" aria-hidden={copy === 1 ? true : undefined}>
+        {expertise.map(skill => <span key={skill} className="rounded-full border border-[#CCC5B9] dark:border-[#403D39] bg-[#FFFCF2]/70 dark:bg-[#222]/70 px-4 py-2 text-sm text-[#403D39] dark:text-[#CCC5B9]">{skill}</span>)}
+      </div>)}
+    </div></div>
+    <button type="button" className="kdh-marquee-toggle" aria-pressed={paused} onClick={() => setPaused(v => !v)}>{paused ? 'Resume scrolling' : 'Pause scrolling'}</button>
+  </div>;
+}
 const Hero = () => {
   const navigate = useNavigate();
 
@@ -76,33 +88,12 @@ const Hero = () => {
   View My Work
 </GlassButton>
 
-<GlassButton
-  icon={FiMessageCircle}
-  className="glass-button-orange"
-  onClick={() => navigate('/request-project')}
->
-  Get a Quote
-</GlassButton>
+<div className="kdh-desktop-quote"><GlassButton icon={FiMessageCircle} className="glass-button-orange" onClick={() => navigate('/request-project')}>Get a Quote</GlassButton></div>
+<button type="button" className="kdh-quote-link" onClick={() => navigate('/request-project')}><FiMessageCircle aria-hidden="true"/> Get a Quote</button>
 
           </motion.div>
 
-          {/* Informational badges, not fake clickable buttons. */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.65 }}
-            className="flex flex-wrap justify-center gap-2"
-            aria-label="Areas of expertise"
-          >
-            {['Frontend Development', 'Backend Development', 'Responsive Design', 'Web Applications'].map((skill) => (
-              <span
-                key={skill}
-                className="rounded-full border border-[#CCC5B9] dark:border-[#403D39] bg-[#FFFCF2]/70 dark:bg-[#222]/70 px-4 py-2 text-sm text-[#403D39] dark:text-[#CCC5B9]"
-              >
-                {skill}
-              </span>
-            ))}
-          </motion.div>
+          <ExpertiseBanner />
 
           <motion.p
             initial={{ opacity: 0 }}

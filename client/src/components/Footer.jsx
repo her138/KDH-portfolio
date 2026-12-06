@@ -39,13 +39,14 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="py-16 border-t border-[#CCC5B9] mt-12 bg-[#FFFCF2]">
+    <footer className="kdh-site-footer py-16 border-t border-[#CCC5B9] mt-12 bg-[#FFFCF2]">
       <div className="container-custom">
         {/* Social Icons - Centered and Larger */}
-        <div className="flex justify-center items-center gap-6 mb-12">
+        <div className="kdh-footer-social flex justify-center items-center gap-6 mb-12">
           {socialLinks.map((link, index) => (
             <motion.a
               key={link.label}
+              aria-label={link.label}
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"

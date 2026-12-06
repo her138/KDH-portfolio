@@ -3,9 +3,11 @@ import { SkeletonImage, LoadingSkeleton } from './KDHSkeleton';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { FiArrowRight, FiEye, FiX, FiGithub } from 'react-icons/fi';
+import { motion } from 'framer-motion';
+import { FiArrowRight, FiEye, FiX } from 'react-icons/fi';
 import GlassButton from './GlassButton';
+import ViewportDialog from './ViewportDialog';
+import { cleanTechnologies, projectTypeLabel } from '../lib/projectPresentation';
 
 const filterTypes = [
   { label: 'All', value: 'all' },
@@ -52,8 +54,7 @@ const Projects = () => {
           _id: project.id,
           title: project.title,
           description: project.description ?? '',
-          software: Array.isArray(project.technologies)
-            ? project.technologies : [],
+          software: cleanTechnologies(project.technologies),
           image: project.image_url ?? '',
           imageAlt: project.image_alt || project.title,
           slug: project.slug,
@@ -91,16 +92,6 @@ const Projects = () => {
   }, []);
 
 
-  // Allow keyboard users to close an open project preview.
-  useEffect(() => {
-    if (!selectedProject) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setSelectedProject(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedProject]);
-
   const filteredProjects =
     filter === 'all'
       ? projectsData
@@ -112,14 +103,6 @@ const Projects = () => {
     if (!isSafeProjectLink(url)) return;
 
     window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
-  const openOverview = (url) => {
-    if (!url) return;
-
-    setSelectedProject(null);
-    navigate(url);
-    window.scrollTo(0, 0);
   };
 
   return (
@@ -160,7 +143,7 @@ const Projects = () => {
             <p className="text-center mb-6">No published projects yet.</p>
           )}
 
-          <div className="grid-system">
+          <div className="grid-system kdh-selected-track" role="region" aria-label="Selected projects" tabIndex={0}>
             {displayedProjects.map((project, index) => (
               <motion.div
                 key={project._id}
@@ -168,10 +151,10 @@ const Projects = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="col-span-12 md:col-span-6 lg:col-span-4"
+                className="col-span-12 md:col-span-6 lg:col-span-4 kdh-selected-slide"
               >
                 <div
-                  className="project-card group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#EB5E28]"
+                  className="project-card kdh-selected-card group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#EB5E28]"
                   role="button"
                   tabIndex={0}
                   aria-label={`View details for ${project.title}`}
@@ -207,16 +190,14 @@ const Projects = () => {
                       {project.title}
                     </h3>
 
-                    {project.featured && (
-                      <span className="featured-badge">Featured</span>
-                    )}
+                    <span className="kdh-category-badge">{projectTypeLabel(project.projectType)}</span>
                   </div>
 
                   <p className="text-[#403D39] dark:text-[#B0B0B0] text-sm mb-4 line-clamp-2">
                     {project.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-2">
+                  {project.software.length > 0 && <div className="flex flex-wrap gap-2">
                     {project.software.slice(0, 2).map((tech) => (
                       <span key={tech} className="tech-tag text-xs">
                         {tech}
@@ -228,7 +209,7 @@ const Projects = () => {
                         +{project.software.length - 2}
                       </span>
                     )}
-                  </div>
+                  </div>}
                 </div>
               </motion.div>
             ))}
@@ -245,115 +226,25 @@ const Projects = () => {
         </motion.div>
       </div>
 
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#252422]/50 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
-          >
-            <motion.div
-              className="glass-card max-w-4xl w-full max-h-[90vh] overflow-hidden"
-              initial={{ scale: 0.95, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 20 }}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="flex items-center justify-between p-6 border-b border-[#CCC5B9] dark:border-[#404040]">
-                <h3 className="text-2xl font-playfair font-semibold text-[#252422] dark:text-[#EDEDED]">
-                  {selectedProject.title}
-                </h3>
-
-                <GlassButton
-                  onClick={() => setSelectedProject(null)}
-                  className="p-2 icon-only"
-                >
-                  <FiX size={20} />
-                </GlassButton>
-              </div>
-
-              <div
-                className="p-6 overflow-y-auto"
-                style={{ maxHeight: 'calc(90vh - 100px)' }}
-              >
-                <div className="grid md:grid-cols-2 gap-6">
-                  {selectedProject.image ? (
-                    <SkeletonImage variant="square"
-                      src={selectedProject.image}
-                      alt={selectedProject.imageAlt}
-                      className="w-full img-rounded"
-                    />
-                  ) : (
-                    <div className="w-full min-h-48 rounded-xl flex items-center justify-center bg-[#CCC5B9]/30 dark:bg-[#333]">
-                      Project preview coming soon
-                    </div>
-                  )}
-
-                  <div className="space-y-6">
-                    <div>
-                      <h4 className="text-sm font-medium text-[#403D39] dark:text-[#B0B0B0] mb-2">
-                        Description
-                      </h4>
-
-                      <p className="text-[#252422] dark:text-[#EDEDED]">
-                        {selectedProject.description}
-                      </p>
-                    </div>
-
-                    <div>
-                      <h4 className="text-sm font-medium text-[#403D39] dark:text-[#B0B0B0] mb-2">
-                        Technologies
-                      </h4>
-
-                      <div className="flex flex-wrap gap-2">
-                        {selectedProject.software.map((tech) => (
-                          <span key={tech} className="tech-tag text-sm">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                      {isSafeProjectLink(selectedProject.projectUrl) && (
-                          <GlassButton
-                            onClick={() =>
-                              openProject(selectedProject.projectUrl)
-                            }
-                            className="flex-1"
-                          >
-                            View Project
-                          </GlassButton>
-                        )}
-
-                      {isSafeProjectLink(selectedProject.github) && (
-                          <GlassButton
-                            onClick={() => openProject(selectedProject.github)}
-                            icon={FiGithub}
-                            className="flex-1"
-                          >
-                            Source Code
-                          </GlassButton>
-                        )}
-
-                      {selectedProject.slug && (
-                          <GlassButton
-                          href={`/project-overview/${encodeURIComponent(selectedProject.slug)}`}
-                          className="flex-1"
-                        >
-                          Project Overview
-                        </GlassButton>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {selectedProject && (
+        <ViewportDialog className="kdh-project-dialog" labelledBy="kdh-project-dialog-title" onDismiss={() => setSelectedProject(null)}>
+          <div className="kdh-project-dialog-heading">
+            <h3 id="kdh-project-dialog-title">{selectedProject.title}</h3>
+            <button type="button" className="kdh-dialog-close" aria-label="Close project details" onClick={() => setSelectedProject(null)}><FiX size={22}/></button>
+          </div>
+          <div className="kdh-project-dialog-body grid md:grid-cols-2 gap-6">
+            {selectedProject.image ? <SkeletonImage variant="square" src={selectedProject.image} alt={selectedProject.imageAlt} className="w-full img-rounded" /> : <div className="kdh-empty-square rounded-xl flex items-center justify-center bg-[#CCC5B9]/30 dark:bg-[#333]">Project preview coming soon</div>}
+            <div className="space-y-5 min-w-0">
+              <div><h4 className="text-sm font-medium mb-2">Description</h4><p>{selectedProject.description}</p></div>
+              {selectedProject.software.length > 0 && <div><h4 className="text-sm font-medium mb-2">Technologies</h4><div className="flex flex-wrap gap-2">{selectedProject.software.map(tech => <span key={tech} className="tech-tag text-sm">{tech}</span>)}</div></div>}
+            </div>
+          </div>
+          <div className="kdh-project-dialog-actions">
+            {isSafeProjectLink(selectedProject.projectUrl) && <GlassButton onClick={() => openProject(selectedProject.projectUrl)}>View Project</GlassButton>}
+            {selectedProject.slug && <GlassButton onClick={() => { const slug = selectedProject.slug; setSelectedProject(null); navigate(`/project-overview/${encodeURIComponent(slug)}`); }}>Project Overview</GlassButton>}
+          </div>
+        </ViewportDialog>
+      )}
     </section>
   );
 };

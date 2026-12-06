@@ -1,0 +1,124 @@
+/* KDH mobile refinements — preserve the existing design tokens and glass controls. */
+html, body { overscroll-behavior-y: auto; }
+body { overflow-x: clip; }
+html.dark { background: #111111; }
+html:has(dialog.kdh-viewport-dialog[open]) { overflow: hidden; }
+.kdh-viewport-dialog { box-sizing: border-box; position: fixed; inset: 0; margin: auto; padding: 0; border: 1px solid #ccc5b9; border-radius: 22px; width: min(880px, calc(100% - 32px)); max-width: calc(100% - 32px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); color: #252422; background: #FFFCF2; box-shadow: 0 20px 80px #25242235; overflow: hidden; overscroll-behavior: contain; }
+.kdh-viewport-dialog[open] { display: flex; flex-direction: column; }
+.kdh-viewport-dialog::backdrop { background: #25242288; backdrop-filter: blur(5px); }
+.dark .kdh-viewport-dialog { background: #252422; color: #FFFCF2; border-color: #403D39; }
+.kdh-dialog-close { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #ccc5b980; font-size: 22px; }
+.kdh-dialog-close:hover { color: #EB5E28; }
+.kdh-project-dialog-heading, .kdh-admin-dialog-heading { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #ccc5b970; }
+.kdh-project-dialog-heading h3 { font-size: clamp(1.1rem, 4vw, 1.5rem); line-height: 1.3; overflow-wrap: anywhere; }
+.kdh-project-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px; }
+.kdh-project-dialog-actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding: 14px 22px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid #ccc5b970; }
+.kdh-project-dialog-actions .glass-button { box-sizing: border-box; min-height: 44px; }
+.kdh-category-badge { font: 500 .72rem/1.25 Inter,sans-serif; color: #403D39; border: 1px solid #ccc5b9; border-radius: 999px; background: #ccc5b926; padding: 5px 10px; white-space: nowrap; flex-shrink: 0; }
+.dark .kdh-category-badge { color: #CCC5B9; border-color: #403D39; }
+.kdh-quote-link { display: inline-flex; position: relative; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 22px; color: #EB5E28; background: none; font-weight: 600; border: 1px solid transparent; border-radius: 999px; isolation: isolate; }
+.kdh-quote-link::after { content: ''; position: absolute; inset: 0; border: 1px solid currentColor; border-radius: inherit; clip-path: inset(0 50% 0 50%); opacity: 0; pointer-events: none; transition: clip-path .32s ease, opacity .25s ease; }
+.kdh-quote-link:hover::after, .kdh-quote-link:focus-visible::after, .kdh-quote-link:active::after { opacity: 1; clip-path: inset(0); }
+.kdh-expertise { max-width: 100%; margin: 0 auto; }
+.kdh-expertise-window { width: min(100%, 640px); overflow: hidden; margin: 0 auto; }
+.kdh-expertise-track { display: flex; width: max-content; animation: kdh-marquee 25s linear infinite; }
+.kdh-expertise-group { display: flex; align-items: center; flex: none; gap: 10px; min-width: 640px; padding-right: 10px; }
+.kdh-expertise-group span { white-space: nowrap; flex-shrink: 0; }
+@keyframes kdh-marquee { to { transform: translateX(-50%); } }
+.kdh-expertise.is-paused .kdh-expertise-track, .kdh-expertise:hover .kdh-expertise-track, .kdh-expertise:focus-within .kdh-expertise-track { animation-play-state: paused; }
+.kdh-marquee-toggle { display: inline-block; font-size: .75rem; min-height: 32px; color: #403D39; text-decoration: underline; text-underline-offset: 3px; margin-top: 5px; }
+.dark .kdh-marquee-toggle { color: #CCC5B9; }
+.kdh-scroll-top { position: fixed; bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px)); right: max(16px, env(safe-area-inset-right)); z-index: 40; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #CCC5B9; border-radius: 50%; background: #FFFCF2; color: #252422; box-shadow: 0 8px 24px #25242220; }
+.dark .kdh-scroll-top { background: #252422; color: #FFFCF2; border-color: #403D39; }
+.kdh-scroll-top:hover { color: #EB5E28; border-color: #EB5E28; }
+/* Keep dropdown panels in the top layer, not clipped by the glass header. */
+.kdh-admin-dialog { width: min(440px, calc(100% - 24px)); max-width: calc(100% - 24px); }
+.kdh-admin-dialog-heading h2 { font-size: 1.35rem; line-height: 1.2; }
+.kdh-admin-dialog-body { overflow-y: auto; min-height: 0; padding: 16px 20px 20px; overscroll-behavior: contain; display: grid; gap: 10px; }
+.kdh-notification-dialog .kdh-notify-menu { position: static; width: auto; max-height: none; }
+.kdh-notify-mark { min-height: 44px; text-align: left; color: #EB5E28; }
+.kdh-admin-dialog .kdh-command { margin: 0; }
+.kdh-admin-dialog .kdh-command a { min-height: 44px; display: flex; align-items: center; border-bottom: 1px solid #ccc5b940; }
+.kdh-workspace .kdh-top .kdh-top-title { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.kdh-workspace .kdh-top .kdh-top-actions { display: flex; align-items: center; gap: 12px; flex: none; }
+.kdh-top-action { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
+.kdh-top-action svg { flex: none; }
+.kdh-cv-panel { display: grid; gap: 16px; min-width: 0; }
+.kdh-cv-current { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border: 1px solid #ccc5b980; border-radius: 16px; padding: 16px; }
+.kdh-cv-current > svg, .kdh-cv-upload > svg { color: #EB5E28; flex-shrink: 0; }
+.kdh-cv-current small { display: block; opacity: .8; }
+.kdh-cv-actions { display: flex; gap: 12px; flex-wrap: wrap; flex-basis: 100%; }
+.kdh-cv-actions a, .kdh-cv-actions button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.kdh-cv-form { display: grid; gap: 12px; }
+.kdh-cv-upload { display: grid; justify-items: center; text-align: center; gap: 8px; border: 1px dashed #ccc5b9; padding: 18px; border-radius: 16px; }
+.kdh-cv-upload input { max-width: 100%; min-width: 0; font-size: .85rem; }
+.kdh-cv-upload input::file-selector-button { border: 1px solid #ccc5b9; background: #FFFCF2; color: #252422; border-radius: 999px; padding: 9px 13px; margin-right: 8px; }
+.kdh-cv-form button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 767px) {
+  main > section.section-padding { padding-top: 42px; padding-bottom: 42px; }
+  main > section.section-padding-compact { padding-top: 32px; padding-bottom: 32px; }
+  main > section.section-padding > .container-custom > div > h2 { margin-bottom: 24px; }
+  main > section.section-padding > .container-custom > div > p { margin-bottom: 24px; }
+  #projects .kdh-selected-track { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(82%, 340px); gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; padding: 6px 2px 16px; scroll-padding-inline: 2px; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  #projects .kdh-selected-track .kdh-selected-slide { grid-column: auto; min-width: 0; scroll-snap-align: start; }
+  #projects .kdh-selected-card, .dark #projects .kdh-selected-card { padding: 0; border: 0; background: transparent; box-shadow: none; backdrop-filter: none; transform: none; }
+  #projects .kdh-selected-card .project-image { height: auto; aspect-ratio: 1; }
+  #projects .kdh-selected-card h3 { font-size: 1.12rem; overflow-wrap: anywhere; }
+  #projects .kdh-selected-card .kdh-category-badge { font-size: .65rem; padding: 5px 7px; }
+  #projects .kdh-selected-card > .flex.items-start { gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  #projects .projects-view-more { margin-top: 24px; }
+  #projects .container-custom > div > .flex.flex-wrap { margin-bottom: 24px; gap: 8px; }
+  .kdh-project-dialog-heading { padding: 12px 14px; }
+  .kdh-project-dialog-body { display: flex; flex-direction: column; padding: 14px; gap: 16px; }
+  .kdh-project-dialog-body .kdh-image-frame { flex-shrink: 0; max-height: 240px; }
+  .kdh-project-dialog-actions { display: grid; grid-template-columns: minmax(0,1fr); padding: 10px 14px max(12px,env(safe-area-inset-bottom)); gap: 9px; }
+  .kdh-project-dialog-actions .glass-button { width: 100%; padding: 8px 12px; }
+  #home { min-height: min(780px,100svh); }
+  #home .container-custom { padding-top: 28px; padding-bottom: 28px; }
+  .kdh-site-footer { padding-top: 36px; padding-bottom: 40px; margin-top: 24px; }
+  .kdh-site-footer .kdh-footer-social { gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+  .kdh-site-footer .kdh-footer-social > a { width: 44px; height: 44px; }
+  .kdh-site-footer .kdh-footer-social > a svg { width: 20px; height: 20px; }
+  .kdh-workspace .kdh-top { flex-wrap: nowrap; gap: 8px; padding: 10px 12px; }
+  .kdh-workspace .kdh-top .kdh-top-title { flex-direction: column; gap: 2px; align-items: flex-start; flex: 1; }
+  .kdh-top-title strong { font-size: clamp(.84rem,3.8vw,1.1rem); line-height: 1.15; overflow-wrap: anywhere; }
+  .kdh-admin-kicker { font-size: .68rem; color: var(--muted); }
+  .kdh-admin-slash, .kdh-top-action-label, .kdh-top kbd { display: none; }
+  .kdh-workspace .kdh-top .kdh-top-actions { gap: 4px; }
+  .kdh-workspace .kdh-top-action, .kdh-workspace .kdh-notify-bell { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--edge); font-size: 18px; }
+  .kdh-workspace .kdh-notify-count { top: 1px; right: 1px; }
+  .kdh-admin-dialog { max-height: calc(100dvh - 24px); }
+  .kdh-admin-dialog-body { padding: 14px; }
+  .kdh-admin-dialog-heading { padding: 14px; }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  .kdh-project-dialog-actions { display: flex; justify-content: center; padding: 8px; }
+  .kdh-project-dialog-heading { padding: 7px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .kdh-quote-link::after { transition: none; }
+  .kdh-expertise-window { overflow: visible; }
+  .kdh-expertise-track { display: block; width: auto; animation: none; }
+  .kdh-expertise-group { min-width: 0; padding: 0; flex-wrap: wrap; justify-content: center; }
+  .kdh-expertise-group[aria-hidden=true], .kdh-marquee-toggle { display: none; }
+}
+
+/* The quote and marquee layout changes are mobile-only. */
+@media (min-width: 768px) {
+  .kdh-quote-link, .kdh-marquee-toggle { display:none; }
+  .kdh-expertise-window { width:100%; overflow:visible; }
+  .kdh-expertise-track { display:block; width:auto; animation:none; }
+  .kdh-expertise-group { min-width:0; padding:0; flex-wrap:wrap; justify-content:center; }
+  .kdh-expertise-group[aria-hidden=true] { display:none; }
+}
+@media (max-width: 767px) { .kdh-desktop-quote {display:none;} }
+
+/* V2.1 — tighter homepage section rhythm, without changing desktop. */
+@media (max-width: 767px) {
+  main > section.section-padding { padding-top: 28px; padding-bottom: 28px; }
+  main > section.section-padding-compact { padding-top: 24px; padding-bottom: 24px; }
+  main > section.section-padding > .container-custom > div > h2,
+  main > section.section-padding > .container-custom > div > p { margin-bottom: 18px; }
+  .kdh-site-footer { margin-top: 16px; padding-top: 28px; }
+}

@@ -8,6 +8,7 @@ import {
   FiChevronRight,
 } from 'react-icons/fi';
 import GlassButton from '../../components/GlassButton';
+import { cleanTechnologies } from '../../lib/projectPresentation';
 import { supabase } from '../../lib/supabase';
 import './AllProjects.css';
 
@@ -84,9 +85,7 @@ const AllProjects = () => {
               title: item.title,
               category,
               categoryLabel: categoryLabels[category] ?? 'Project',
-              software: Array.isArray(item.technologies)
-                ? item.technologies
-                : [],
+              software: cleanTechnologies(item.technologies),
               description: item.description ?? '',
               image: item.image_url ?? '',
               imageAlt: item.image_alt || item.title,
@@ -234,13 +233,13 @@ const ProjectCategoryCarousel = ({ title, intro, projects }) => {
               {activeProject.description}
             </p>
 
-            <div className="project-carousel-tags">
+            {activeProject.software.length > 0 && <div className="project-carousel-tags">
               {activeProject.software.map((tool, index) => (
                 <span key={`${tool}-${index}`} className="tech-tag">
                   {tool}
                 </span>
               ))}
-            </div>
+            </div>}
 
             <div className="project-carousel-actions">
               {activeProject.projectUrl &&

@@ -16,6 +16,8 @@ import { supabase } from '../../lib/supabase';
 import './ProjectOverview.css';
 import {safeWebUrl} from '../../lib/seoDefaults';
 import './KDHCaseStudy.css';
+import { cleanTechnologies } from '../../lib/projectPresentation';
+import { splitCaseStudy, caseStudyBlocks } from './caseStudySections';
 
 const projectOverviews = {
   'drum-kit': {
@@ -474,9 +476,7 @@ const ProjectOverview = () => {
         teamContributions: databaseProject.team_contributions,
         gallery: Array.isArray(databaseProject.gallery)?databaseProject.gallery.filter(g=>g&&safeWebUrl(g.url,window.location.origin)).slice(0,15):[],
         liveUrl: safeWebUrl(databaseProject.live_url,window.location.origin),
-        tools: Array.isArray(databaseProject.technologies)
-          ? databaseProject.technologies
-          : [],
+        tools: cleanTechnologies(databaseProject.technologies),
         overview: databaseProject.description ?? '',
       }
     : null;
@@ -511,7 +511,7 @@ const ProjectOverview = () => {
   }
 
   return (
-    <main className="project-overview-page">
+    <main className={`project-overview-page ${hasDetailedCaseStudy ? "" : "kdh-dynamic-overview"}`}>
       <section className="overview-hero">
         <div className="overview-container">
           <Link to="/#projects" className="overview-back-link">
@@ -525,11 +525,11 @@ const ProjectOverview = () => {
               <h1>{project.title}</h1>
               <p className="overview-intro">{project.overview}</p>
 
-              <div className="overview-tools">
+              {project.tools.length > 0 && <div className="overview-tools">
                 {(project.tools || []).map((tool) => (
                   <span key={tool}>{tool}</span>
                 ))}
-              </div>
+              </div>}
 
               {project.liveUrl && project.liveUrl !== '#' && (
                 <div className="overview-live-action">
@@ -540,7 +540,7 @@ const ProjectOverview = () => {
               )}
             </div>
 
-            <div className="overview-image-wrap">
+            <div className={`overview-image-wrap ${project.image ? "" : "kdh-overview-placeholder"}`}>
               {project.image ? (
                 <SkeletonImage variant="cover" src={project.image} alt={project.imageAlt} />
               ) : (
@@ -552,7 +552,7 @@ const ProjectOverview = () => {
       </section>
 
       <section className="overview-content-section">
-        <div className="overview-container overview-card-grid">
+        {hasDetailedCaseStudy && <div className="overview-container overview-card-grid">
           <OverviewBlock
             icon={FiTarget}
             title="Project Overview"
@@ -594,7 +594,9 @@ const ProjectOverview = () => {
             title="Key Takeaways"
             items={project.takeaways}
           />
-        </div>
+        </div>}
+
+        <CMSCaseStudy project={project} includeOverview={!hasDetailedCaseStudy} />
 
         <div className="overview-container">
           {hasDetailedCaseStudy && (
@@ -652,9 +654,8 @@ const ProjectOverview = () => {
             type="mockups"
           />
 
-          {project.caseStudyText&&<section className="case-study-section"><h2>Project case study</h2><p className="kdh-public-case">{project.caseStudyText}</p></section>}
-          {project.teamContributions&&<section className="case-study-section"><h2>Team & individual contributions</h2><p className="kdh-public-case">{project.teamContributions}</p></section>}
-          {project.gallery.length>0&&<section className="case-study-section"><h2>Project gallery</h2><div className="kdh-gallery-public">{project.gallery.map((g,i)=><figure key={i}><SkeletonImage variant="square" loading="lazy" decoding="async" src={safeWebUrl(g.url,window.location.origin)} alt={typeof g.alt==='string'?g.alt:project.title}/><figcaption>{typeof g.alt==='string'?g.alt:''}</figcaption></figure>)}</div></section>}
+
+          {project.gallery.length>0&&<section className="case-study-section kdh-editorial-case"><div className="case-study-heading"><span className="case-study-kicker">VISUAL EXPLORATION</span><h2>Project gallery</h2></div><div className="kdh-gallery-public">{project.gallery.map((g,i)=><figure key={i}><SkeletonImage variant="square" loading="lazy" decoding="async" src={safeWebUrl(g.url,window.location.origin)} alt={typeof g.alt==='string'?g.alt:project.title}/><figcaption>{typeof g.alt==='string'?g.alt:''}</figcaption></figure>)}</div></section>}
           <div className="overview-bottom-cta">
             <span className="case-study-kicker">LET'S WORK TOGETHER</span>
             <h2>Have a project in mind?</h2>
@@ -664,7 +665,7 @@ const ProjectOverview = () => {
             </p>
 
             <div className="overview-contact-action">
-              <GlassButton href="/#contact">
+              <GlassButton href="/request-project">
                 Contact / Book a Project
               </GlassButton>
             </div>
@@ -672,6 +673,50 @@ const ProjectOverview = () => {
         </div>
       </section>
     </main>
+  );
+};
+
+// Render dynamic CMS sections with the same cards and icons as the built-in case studies.
+const caseStudyIcon = (title) => {
+  if (/challenge|problem|solution/i.test(title)) return FiAlertCircle;
+  if (/scope|objective|goal|deliverable/i.test(title)) return FiLayers;
+  if (/process|research|development|approach|implementation/i.test(title)) return FiPenTool;
+  if (/brand|logo|visual identity|concept/i.test(title)) return FiStar;
+  if (/web design|interface|architecture|technical|deployment|technology/i.test(title)) return FiMonitor;
+  if (/outcome|result|takeaway/i.test(title)) return FiCheckCircle;
+  return FiTarget;
+};
+
+const InlineCaseText = ({ text }) => text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+  /^\*\*[^*]+\*\*$/.test(part) ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+);
+
+const CMSCaseStudy = ({ project, includeOverview }) => {
+  const sections = splitCaseStudy(project.caseStudyText);
+  if (includeOverview && project.overview.trim() && !sections.some(s => /^(project overview|overview)$/i.test(s.title))) {
+    sections.unshift({ title: 'Project Overview', body: project.overview });
+  }
+  const team = splitCaseStudy(project.teamContributions, 'Team & individual contributions');
+  const cards = [...sections, ...team];
+  if (!cards.length) return null;
+  return (
+    <div className={`overview-container overview-card-grid kdh-cms-card-grid${includeOverview ? '' : ' kdh-cms-supplement'}`} aria-label="Project case study">
+      {cards.map(({ title, body }, i) => {
+        const Icon = caseStudyIcon(title);
+        return <article className="overview-block kdh-cms-card" key={`${title}-${i}`}>
+          <div className="overview-block-heading">
+            <span><Icon aria-hidden="true" /></span><h2>{title}</h2>
+          </div>
+          <div className="kdh-cms-card-content">
+            {caseStudyBlocks(body).map((block, j) => block.type === 'list'
+              ? <ul className="overview-list" key={j}>{block.items.map((item,k)=><li key={k}><InlineCaseText text={item}/></li>)}</ul>
+              : block.type === 'heading'
+                ? <h3 key={j}><InlineCaseText text={block.text}/></h3>
+                : <p key={j}><InlineCaseText text={block.text}/></p>)}
+          </div>
+        </article>;
+      })}
+    </div>
   );
 };
 
@@ -766,7 +811,7 @@ const VisualCaseStudySection = ({
         <p>{description}</p>
       </div>
 
-      <div className={`visual-grid ${type === 'mockups' ? 'mockup-grid' : ''}`}>
+      <div className={`visual-grid ${type === 'mockups' ? 'mockup-grid' : ''}`} role="region" aria-label={title} tabIndex={0}>
         {items.map((item, index) => (
           <article
             className={`visual-card ${

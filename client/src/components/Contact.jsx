@@ -293,6 +293,8 @@ const turnstileSiteKey =
                 ))}
               </div>
 
+              <div className="mt-6"><GlassButton href="/request-project">Book a Project</GlassButton></div>
+
               {/* Business Hours */}
               <div className="mt-6 pt-6 border-t border-[#CCC5B9] dark:border-[#404040]">
                 <p className="text-sm text-[#403D39] dark:text-[#B0B0B0] mb-2">Business Hours</p>

@@ -320,7 +320,7 @@ function AppContent() {
 
 
 {!isAdminPage && <Footer />}
-{!isAdminPage && <PreviousSectionButton />}
+<PreviousSectionButton />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import AdminCV from './AdminCV';
 
 const FIELDS = [
   { key: 'about_heading', label: 'Large heading', initial: "Hello,\nI'm Kyle!", multiline: true },
@@ -10,7 +11,6 @@ const FIELDS = [
   { key: 'about_location', label: 'Location card', initial: 'Cape Town, South Africa' },
   { key: 'about_experience', label: 'Experience card', initial: '1+ Years' },
   { key: 'about_projects', label: 'Projects card', initial: '5+ Projects' },
-  { key: 'about_cv', label: 'Resume file path / URL', initial: '/documents/latest cv kyle-2.pdf' },
 ];
 const INITIAL = Object.fromEntries(FIELDS.map((field) => [field.key, field.initial]));
 const inputClass = 'w-full p-3 border rounded-lg text-black bg-white';
@@ -54,10 +54,6 @@ export default function AdminAbout() {
     setNotice('');
 
     try {
-      const cv = values.about_cv.trim();
-      if (cv && !(cv.startsWith('https://') || (cv.startsWith('/') && !cv.startsWith('//')))) {
-        throw new Error('Resume path must start with / or https://');
-      }
       for (const field of FIELDS) {
         const body = String(values[field.key] ?? '');
         const payload = {
@@ -95,7 +91,7 @@ export default function AdminAbout() {
           Back to Dashboard
         </button>
       </div>
-      <p className="text-gray-500">Update the homepage heading, biography, quick-info cards and resume link.</p>
+      <p className="text-gray-500">Update the homepage heading, biography, quick-info cards. Manage your public CV below.</p>
       {error && <p role="alert" className="text-red-500">{error}</p>}
       {notice && <p role="status" className="text-green-600">{notice}</p>}
       {loading ? <p>Loading About Me...</p> : (
@@ -119,6 +115,7 @@ export default function AdminAbout() {
           </button>
         </form>
       )}
+      <AdminCV />
     </main>
   );
 }

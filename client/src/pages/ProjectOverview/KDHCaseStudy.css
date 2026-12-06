@@ -1,1 +1,64 @@
 .kdh-public-case{white-space:pre-wrap;overflow-wrap:anywhere}.kdh-gallery-public{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin:24px 0}.kdh-gallery-public img{width:100%;height:auto;border-radius:12px}.kdh-gallery-public figure{margin:0}.kdh-gallery-public figcaption{margin-top:8px}
+/* Database-driven projects share the same editorial case-study presentation. */
+.project-overview-page { overflow-x: clip; }
+.kdh-editorial-case { max-width: 900px; margin-inline: auto; }
+.kdh-editorial-case .case-study-heading { margin-bottom: 22px; }
+.kdh-editorial-case .kdh-public-case { margin: 0; padding: clamp(20px,4vw,40px); border: 1px solid #ccc5b980; border-radius: 20px; background: rgba(255,252,242,.68); color: #403D39; font-size: 1rem; line-height: 1.85; }
+.dark .kdh-editorial-case .kdh-public-case { background: #252422; border-color: #403D39; color: #CCC5B9; }
+.kdh-overview-placeholder { display: grid; place-items: center; min-height: 240px; text-align: center; color: #403D39; }
+.dark .kdh-overview-placeholder { color: #CCC5B9; }
+.kdh-dynamic-overview .overview-content-section > .overview-container > :first-child { margin-top: 0; }
+@media (max-width: 767px) {
+  .project-overview-page .overview-hero { padding: 92px 0 30px; }
+  .project-overview-page .overview-back-link { margin-bottom: 22px; }
+  .project-overview-page .overview-hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
+  .project-overview-page .overview-image-wrap { order: -1; padding: 10px; }
+  .project-overview-page .overview-image-wrap img { width: 100%; height: clamp(175px,56vw,280px); padding: 10px; object-fit: contain; }
+  .project-overview-page .overview-hero h1 { font-size: clamp(2rem,8vw,3rem); line-height: 1.12; letter-spacing: -.035em; overflow-wrap: anywhere; }
+  .project-overview-page .overview-kicker { margin: 0 0 8px; }
+  .project-overview-page .overview-intro { margin-top: 12px; line-height: 1.65; font-size: .96rem; }
+  .project-overview-page .overview-tools { margin-top: 16px; }
+  .project-overview-page .overview-live-action { margin-top: 20px; }
+  .project-overview-page .overview-content-section { padding: 12px 0 46px; }
+  .project-overview-page .overview-block { padding: 20px 16px; }
+  .project-overview-page .case-study-section, .project-overview-page .visual-case-study, .project-overview-page .overview-bottom-cta { margin-top: 42px; }
+  .project-overview-page .case-study-heading { text-align: left; margin: 0 0 18px; }
+  .project-overview-page .case-study-heading h2 { font-size: clamp(1.65rem,6vw,2rem); }
+  .project-overview-page .case-study-heading p { margin: 10px 0 0; }
+  .project-overview-page .visual-grid, .project-overview-page .mockup-grid, .project-overview-page .kdh-gallery-public { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(84%,350px); gap: 14px; overflow-x: auto; overflow-y: hidden; padding: 5px 2px 14px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .project-overview-page .visual-grid .visual-card, .project-overview-page .kdh-gallery-public figure { grid-column: auto; min-width: 0; scroll-snap-align: start; }
+  .project-overview-page .visual-grid .visual-image, .project-overview-page .mockup-grid .visual-card-featured .visual-image { height: 240px; min-height: 0; max-height: 240px; padding: 10px; display: grid; place-items: center; }
+  .project-overview-page .visual-image .kdh-image-frame { width: 100%; height: 100%; min-height: 0; }
+  .project-overview-page .visual-image img { width: 100%; height: 100%; max-height: 220px; object-fit: contain; }
+  .project-overview-page .visual-card-content { padding: 16px; }
+  .project-overview-page .kdh-gallery-public figure { margin: 0; }
+}
+
+@media (max-width: 767px) {
+.project-overview-page .overview-image-wrap > .kdh-image-cover { height: clamp(175px,56vw,280px); }
+.project-overview-page .overview-image-wrap > .kdh-image-cover > img { height:100%; }
+.project-overview-page .visual-grid .visual-image > .kdh-image-visual { height:100%; aspect-ratio:auto; }
+}
+
+/* V2.1 — CMS case-study cards share the built-in project section design. */
+.kdh-cms-card-grid { align-items: stretch; }
+.kdh-cms-supplement { margin-top: 32px; }
+.kdh-cms-card-grid .kdh-cms-card { min-height: 0; overflow-wrap: anywhere; }
+.kdh-cms-card-content { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.kdh-cms-card-content p, .kdh-cms-card-content .overview-list { flex: none; }
+.kdh-cms-card-content h3 { font-size: 1rem; font-weight: 600; margin: 4px 0 0; color: #252422; }
+.dark .kdh-cms-card-content h3 { color: #FFFCF2; }
+@media (max-width: 767px) {
+  .project-overview-page .overview-hero { padding-top: 80px; padding-bottom: 18px; }
+  .project-overview-page .overview-back-link { margin-bottom: 14px; }
+  .project-overview-page .overview-hero-grid { gap: 16px; }
+  .project-overview-page .overview-content-section { padding-top: 4px; padding-bottom: 32px; }
+  .project-overview-page .overview-card-grid { gap: 12px; }
+  .project-overview-page .overview-block { padding: 18px 16px; }
+  .project-overview-page .overview-block-heading { margin-bottom: 12px; }
+  .project-overview-page .case-study-section,
+  .project-overview-page .visual-case-study,
+  .project-overview-page .overview-bottom-cta { margin-top: 28px; }
+  .project-overview-page .case-study-heading { margin-bottom: 14px; }
+  .kdh-cms-supplement { margin-top: 16px; }
+}

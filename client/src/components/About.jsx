@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FiArrowRight, FiDownload, FiMapPin, FiBriefcase, FiFolder } from 'react-icons/fi';
 import { supabase } from '../lib/supabase';
+import { safeCVUrl } from '../lib/portfolioCV';
 
 // These values are only fallbacks. Published About content in Supabase remains editable in admin.
 const DEFAULT_CONTENT = {
@@ -68,12 +69,8 @@ export default function About() {
   }, []);
 
   function handleViewCV() {
-    const path = content.about_cv?.trim();
-    if (!path) return;
-    const safe = path.startsWith('https://') ||
-      (path.startsWith('/') && !path.startsWith('//'));
-    if (!safe) return;
-    window.open(encodeURI(path), '_blank', 'noopener,noreferrer');
+    const path = safeCVUrl(content.about_cv);
+    if (path) window.open(path, '_blank', 'noopener,noreferrer');
   }
 
   return (
@@ -138,7 +135,7 @@ export default function About() {
               </div>
 
               <div className="flex flex-wrap justify-center lg:justify-start items-center gap-5">
-                <button
+                {safeCVUrl(content.about_cv) && <button
                   type="button"
                   onClick={handleViewCV}
                   className="glass-button-resume"
@@ -148,7 +145,7 @@ export default function About() {
                     <FiDownload size={20} className="button-icon" aria-hidden="true" />
                     <span>View My CV</span>
                   </span>
-                </button>
+                </button>}
                 <Link
                   to="/#contact"
                   className="inline-flex items-center gap-2 text-[#EB5E28] font-semibold hover:underline"
